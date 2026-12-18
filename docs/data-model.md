@@ -6,7 +6,7 @@ Decision record for issue #3. Implementation: dataset and validators (#4), engin
 
 - Initial plan: **Licenciatura en Estadística, Plan 2005** (UNTREF public program material; see sources below).
 - The legacy CSV and ProjectLibre files are migration inputs only. Canonical plan data lives under `data/plans/2005/` and is versioned in Git.
-- Public Plan 2005 material lists six optative subjects: Bioestadística, Estadística Actuarial y de Seguros, Técnicas de Investigación en Ciencias Sociales, Psicometría, Econometría and Técnicas de Muestreo Aplicado. The legacy ProjectLibre model only contains Econometría and Biometría; `Biometría` must be reconciled with `Bioestadística` (or the correct plan list), and the prerequisites of every optative must be confirmed before #4. Do not invent missing prerequisites.
+- The initial optative list is confirmed by the maintainer: Bioestadística, Estadística Actuarial y de Seguros, Técnicas de Investigación en Ciencias Sociales, Psicometría, Econometría and Técnicas de Muestreo Aplicado. The legacy ProjectLibre model only contains Econometría and Biometría; `Biometría` still needs reconciliation with the confirmed list, and the prerequisite set of every optative must be provided before #4. Do not invent missing prerequisites.
 
 ## Format and canonical layout
 
@@ -122,7 +122,7 @@ These are the “casos de ejemplo”: concrete student states with expected resu
 
 ## Open data and validation owners
 
-- **Optative data (before #4):** complete list of optatives, the canonical name `Biometría` vs `Bioestadística`, and the prerequisite set of every optative. Owner: project maintainer / plan owner for academic validation.
+- **Optative prerequisites (before #4):** prerequisite set of every optative in the confirmed list above, and reconciliation of the legacy `Biometría` entry (likely Bioestadística). The six-name list itself is already confirmed. Owner: project maintainer / plan owner for academic validation.
 - **Additional objectives for Phase 1:** confirm which objectives besides `minimize_graduation_term` must be selectable.
 - **Special prerequisites:** confirm whether any relation deviates from the global `regular`/`approved` rule (for example special OR rules or equivalences).
 - **Name normalization:** maintainer validates the normalized subject names produced from the legacy files.

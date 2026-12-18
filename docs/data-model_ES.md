@@ -6,7 +6,7 @@ Registro de decisiones del issue #3. Implementación: dataset y validadores (#4)
 
 - Plan inicial: **Licenciatura en Estadística, Plan 2005** (material público del programa de UNTREF; ver fuentes).
 - Los archivos CSV y ProjectLibre legados son solo insumos de migración. Los datos canónicos del plan viven en `data/plans/2005/` y se versionan en Git.
-- El material público del Plan 2005 lista seis materias optativas: Bioestadística, Estadística Actuarial y de Seguros, Técnicas de Investigación en Ciencias Sociales, Psicometría, Econometría y Técnicas de Muestreo Aplicado. El modelo legado de ProjectLibre solo contiene Econometría y Biometría; hay que reconciliar `Biometría` con `Bioestadística` (o con la lista correcta del plan) y confirmar las correlativas de cada optativa antes de #4. No inventar correlativas faltantes.
+- La lista inicial de optativas está confirmada por el maintainer: Bioestadística, Estadística Actuarial y de Seguros, Técnicas de Investigación en Ciencias Sociales, Psicometría, Econometría y Técnicas de Muestreo Aplicado. El modelo legado de ProjectLibre solo contiene Econometría y Biometría; `Biometría` todavía debe reconciliarse con la lista confirmada, y el conjunto de correlativas de cada optativa debe aportarse antes de #4. No inventar correlativas faltantes.
 
 ## Formato y layout canónico
 
@@ -122,7 +122,7 @@ Estos son los “casos de ejemplo”: estados concretos de estudiantes con resul
 
 ## Datos abiertos y responsables de validación
 
-- **Datos de optativas (antes de #4):** lista completa de optativas, nombre canónico `Biometría` vs `Bioestadística` y conjunto de correlativas de cada optativa. Responsable: maintainer del proyecto / referente académico del plan para la validación.
+- **Correlativas de optativas (antes de #4):** conjunto de correlativas de cada optativa de la lista confirmada arriba, y reconciliación de la entrada legada `Biometría` (probablemente Bioestadística). La lista de seis nombres ya está confirmada. Responsable: maintainer del proyecto / referente académico del plan para la validación.
 - **Objetivos adicionales de la Fase 1:** confirmar qué objetivos además de `minimize_graduation_term` deben poder elegirse.
 - **Correlativas especiales:** confirmar si alguna relación difiere de la regla global `regular`/`approved` (por ejemplo reglas OR especiales o equivalencias).
 - **Normalización de nombres:** el maintainer valida los nombres normalizados de materias producidos desde los archivos legados.
