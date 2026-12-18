@@ -1,0 +1,12 @@
+# Documentación
+
+[English](README.md) | Español
+
+El inglés es el idioma principal de la documentación. Cada documento dentro de `docs/` tiene una versión en castellano neutral con el sufijo `_ES` antes de la extensión (por ejemplo, `foo.md` y `foo_ES.md`). Mantener ambas versiones sincronizadas en el mismo pull request.
+
+## Índice
+
+- [README del proyecto](../README_ES.md) ([English](../README.md))
+- [Convenciones del repositorio](../AGENTS.md)
+
+La documentación técnica y de producto se incorporará a medida que avance la implementación; ver los issues [#1](https://github.com/emiliodavola/siguiente-materia/issues/1) y [#2](https://github.com/emiliodavola/siguiente-materia/issues/2).

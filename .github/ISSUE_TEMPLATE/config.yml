@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Convenciones del repositorio
+    url: https://github.com/emiliodavola/siguiente-materia/blob/main/AGENTS.md
+    about: Reglas, supuestos y flujo de trabajo antes de abrir un issue.
+  - name: Estado y roadmap
+    url: https://github.com/emiliodavola/siguiente-materia/blob/main/README.md
+    about: Estado del proyecto y enlaces a las épicas y a los issues.
