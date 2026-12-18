@@ -40,6 +40,22 @@ It is an **unofficial orientation tool**, not the university's academic record. 
 15. **Keep the command surface in sync.** When a command or script is added or renamed, update the docs and add a guard test when the tooling exists.
 16. **Language and bilingual docs.** English is the primary language: code, identifiers, README and `docs/` are written in English. `README.md` and every document under `docs/` also have a neutral-Spanish counterpart using the `_ES` suffix before the file extension (for example `README_ES.md`, `docs/foo_ES.md`); keep both versions in sync in the same PR. Student-facing UI copy and student documentation are in neutral Spanish. Commit messages: Conventional Commits, English preferred.
 
+## Organic Driven Development (ODD)
+
+ODD is the default workflow for every task in this repository.
+
+1. **Authorize.** Confirm the request authorizes a change. Investigation, review, audit and proposal work stays read-only unless implementation is explicitly requested.
+2. **Explore first.** Read the relevant issue, its acceptance criteria and the current code/data before proposing or editing. Never fill an unknown with an unstated assumption.
+3. **Resolve uncertainty before acting.** Confirm open product decisions in the issue or with the user; record accepted assumptions. Ask one focused question at a time when a genuine decision is still open.
+4. **Classify the task.**
+   - **Small**: outcome clear, risk contained, resumable from the request/issue and diff → work inline, no durable task document.
+   - **Large**: multi-session, broad exploration or independent work units → track progress in the issue and create a feature document under `odd/tasks/` with specs (verbatim requirements), tasks linked to specs, and a log of decisions/evidence. Mirror progress in the issue.
+   File count alone never decides the classification.
+5. **Test-first for behavior changes.** When deterministic behavior is touched, observe a failing test first, implement until green, then refactor. Add a regression test for every existing behavior that shares the changed code. Docs-only changes need structural readback instead; state the exception.
+6. **Implement and verify.** Keep the change inside the issue scope. Tests and docs (both English and `_ES`) ship with the code. Run the required checks, record commands and observed results, and never claim completion without evidence; list skipped or unavailable checks.
+7. **Keep it anti-clickops.** Every operation must be a checked-in script, command or explicit checklist; never rely on undocumented portal state.
+8. **Close honestly.** Report the outcome, verification evidence, blockers and next step. Pending reviews, CI or dependencies are not a pass. Follow the branch, issue-first, assignee and bilingual documentation rules.
+
 ## Current state (pre-Phase 1)
 
 The legacy CPM prototype is intentionally outside this bootstrap's version control; local copies remain reference only until replaced in #4:
