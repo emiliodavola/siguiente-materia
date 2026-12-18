@@ -6,6 +6,7 @@ English is the primary documentation language. Every document under `docs/` has 
 
 - [Project README](../README.md) ([Español](../README_ES.md))
 - [Repository conventions](../AGENTS.md)
+- [Data model and planning rules — Plan 2005](data-model.md) ([Español](data-model_ES.md))
 
 Technical and product documentation will be added as the implementation progresses; see issues [#1](https://github.com/emiliodavola/siguiente-materia/issues/1) and [#2](https://github.com/emiliodavola/siguiente-materia/issues/2).
 
