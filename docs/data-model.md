@@ -6,7 +6,8 @@ Decision record for issue #3. Implementation: dataset and validators (#4), engin
 
 - Initial plan: **Licenciatura en Estadística, Plan 2005** (UNTREF public program material; see sources below).
 - The legacy CSV and ProjectLibre files are migration inputs only. Canonical plan data lives under `data/plans/2005/` and is versioned in Git.
-- The initial optative list is confirmed by the maintainer: Bioestadística, Estadística Actuarial y de Seguros, Técnicas de Investigación en Ciencias Sociales, Psicometría, Econometría and Técnicas de Muestreo Aplicado. The legacy ProjectLibre model only contains Econometría and Biometría; `Biometría` still needs reconciliation with the confirmed list, and the prerequisite set of every optative must be provided before #4. Do not invent missing prerequisites.
+- The optative list is confirmed by the maintainer: Bioestadística, Estadística Actuarial y de Seguros, Técnicas de Investigación en Ciencias Sociales, Psicometría, Econometría and Técnicas de Muestreo Aplicado. Their prerequisite sets were supplied by the maintainer and are encoded in `prerequisites.csv`.
+- The legacy ProjectLibre `Biometría` entry is replaced by the confirmed `Bioestadística` optative (same prerequisite: Introducción a la Biometría).
 
 ## Format and canonical layout
 
@@ -84,6 +85,16 @@ All prerequisites are AND; no OR relations are represented in Plan 2005. A stude
 - Prerequisite rules apply to each optative individually.
 - The set of available optatives depends on the student's state (`regular`/`approved` prerequisites); it is not a fixed list across students.
 - Choosing which optatives to take is part of the planning decision.
+- Confirmed optative prerequisites:
+
+| Optative | Prerequisites |
+|---|---|
+| Bioestadística | Introducción a la biometría |
+| Estadística actuarial y de seguros | Análisis demográfico; Introducción a la economía |
+| Técnicas de investigación en ciencias sociales | Metodología de la investigación; Seminario de aplicaciones estadísticas 1; Métodos estadísticos no paramétricos |
+| Psicometría | Metodología de la investigación; Métodos estadísticos no paramétricos |
+| Econometría | Introducción a la economía; Estadística inferencial 2 |
+| Técnicas de muestreo aplicado | Técnicas de investigación de mercado; Teoría y técnicas de muestreo; Estadística aplicada al control de la calidad; Introducción a la opinión pública |
 
 ## Completion requirement
 
@@ -122,7 +133,7 @@ These are the “casos de ejemplo”: concrete student states with expected resu
 
 ## Open data and validation owners
 
-- **Optative prerequisites (before #4):** prerequisite set of every optative in the confirmed list above, and reconciliation of the legacy `Biometría` entry (likely Bioestadística). The six-name list itself is already confirmed. Owner: project maintainer / plan owner for academic validation.
+- **Optative data:** list and prerequisite sets confirmed by the maintainer (2026-12-18); encoded in the canonical dataset.
 - **Additional objectives for Phase 1:** confirm which objectives besides `minimize_graduation_term` must be selectable.
 - **Special prerequisites:** confirm whether any relation deviates from the global `regular`/`approved` rule (for example special OR rules or equivalences).
 - **Name normalization:** maintainer validates the normalized subject names produced from the legacy files.
