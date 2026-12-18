@@ -119,6 +119,7 @@ The canonical validator must check at least:
 - `prerequisites.csv`: both IDs exist, no self-dependency, no duplicate rows, no cycles (DAG), every subject reachable from subjects with no prerequisites.
 - Elective groups: `choose` is not greater than the number of electives in the group.
 - Errors are reported as `file:line: message`; the dataset loads only when every rule passes.
+- Validation command: `uv run python scripts/validate_plan.py` (defaults to `data/plans/2005`; accepts another plan directory).
 
 ## Example test scenarios (base for engine tests)
 

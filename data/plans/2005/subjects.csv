@@ -1,0 +1,49 @@
+id,name,kind,elective_group,duration_terms
+curso_de_ingreso,Curso de ingreso,mandatory,,1
+introduccion_a_la_problematica_del_mundo_contemporaneo,Introducción a la problemática del mundo contemporáneo,mandatory,,1
+problemas_de_historia_del_siglo_xx,Problemas de historia del siglo XX,mandatory,,1
+algebra_1,Álgebra 1,mandatory,,1
+analisis_matematico_1,Análisis matemático 1,mandatory,,1
+estadistica_descriptiva,Estadística descriptiva,mandatory,,1
+ingles_1,Inglés 1,mandatory,,1
+informatica_1,Informática 1,mandatory,,1
+cultura_contemporanea,Cultura contemporánea,mandatory,,1
+cuestiones_de_sociologia_economia_y_politica,"Cuestiones de sociología, economía y política",mandatory,,1
+algebra_2,Álgebra 2,mandatory,,1
+analisis_matematico_2,Análisis matemático 2,mandatory,,1
+teoria_de_las_probabilidades,Teoría de las probabilidades,mandatory,,1
+analisis_matematico_3,Análisis matemático 3,mandatory,,1
+estadistica_inferencial_1,Estadística inferencial 1,mandatory,,1
+investigacion_operativa,Investigación operativa,mandatory,,1
+ingles_2,Inglés 2,mandatory,,1
+informatica_2,Informática 2,mandatory,,1
+informatica_estadistica_1,Informática estadística 1,mandatory,,1
+teoria_y_tecnicas_de_muestreo,Teoría y técnicas de muestreo,mandatory,,1
+estadistica_inferencial_2,Estadística inferencial 2,mandatory,,1
+sistemas_de_informacion_estadistica,Sistemas de información estadística,mandatory,,1
+estadistica_aplicada_al_control_de_la_calidad,Estadística aplicada al control de la calidad,mandatory,,1
+analisis_y_metodos_estadisticos,Análisis y métodos estadísticos,mandatory,,1
+analisis_demografico,Análisis demográfico,mandatory,,1
+seminario_de_aplicaciones_estadisticas_1,Seminario de aplicaciones estadísticas 1,mandatory,,1
+informatica_3_administrativa,Informática 3 - Administrativa,mandatory,,1
+informatica_estadistica_2,Informática estadística 2,mandatory,,1
+taller_pasantia_consultoria_aplicaciones_estadisticas_1,Taller / Pasantía de consultoría en aplicaciones estadísticas 1,mandatory,,1
+informatica_3_imagen,Informática 3 - Imagen,mandatory,,1
+ingles_3,Inglés 3,mandatory,,1
+teoria_de_la_decision_estadistica,Teoría de la decisión estadística,mandatory,,1
+diseno_experimental_y_analisis_de_la_varianza,Diseño experimental y análisis de la varianza,mandatory,,1
+metodos_estadisticos_no_parametricos,Métodos estadísticos no paramétricos,mandatory,,1
+introduccion_a_la_economia,Introducción a la economía,mandatory,,1
+introduccion_a_la_opinion_publica,Introducción a la opinión pública,mandatory,,1
+tecnicas_de_investigacion_de_mercado,Técnicas de investigación de mercado,mandatory,,1
+seminario_de_aplicaciones_estadisticas_2,Seminario de aplicaciones estadísticas 2,mandatory,,1
+introduccion_a_la_biometria,Introducción a la biometría,mandatory,,1
+metodologia_de_la_investigacion,Metodología de la investigación,mandatory,,1
+analisis_exploratorio_de_datos,Análisis exploratorio de datos,mandatory,,1
+taller_pasantia_consultoria_aplicaciones_estadisticas_2,Taller / Pasantía de consultoría en aplicaciones estadísticas 2,mandatory,,1
+bioestadistica,Bioestadística,elective,optativas,1
+estadistica_actuarial_y_de_seguros,Estadística actuarial y de seguros,elective,optativas,1
+tecnicas_de_investigacion_en_ciencias_sociales,Técnicas de investigación en ciencias sociales,elective,optativas,1
+psicometria,Psicometría,elective,optativas,1
+econometria,Econometría,elective,optativas,1
+tecnicas_de_muestreo_aplicado,Técnicas de muestreo aplicado,elective,optativas,1

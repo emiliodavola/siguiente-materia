@@ -35,6 +35,7 @@ Closes #
 - [ ] `uv run ruff check .`
 - [ ] `uv run ruff format --check .`
 - [ ] `uv run python scripts/check_conventions.py`
+- [ ] `uv run python scripts/validate_plan.py`
 - [ ] `uv run mypy scripts src tests`
 - [ ] `uv run pytest`
 - [ ] `uv run pip-audit`
