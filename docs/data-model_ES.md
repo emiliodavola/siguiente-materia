@@ -119,6 +119,7 @@ El validador canónico debe verificar al menos:
 - `prerequisites.csv`: ambos IDs existen, sin autodependencia, sin filas duplicadas, sin ciclos (DAG), todas las materias alcanzables desde materias sin correlativas.
 - Grupos electivos: `choose` no supera la cantidad de optativas del grupo.
 - Los errores se informan como `archivo:línea: mensaje`; el dataset solo carga si pasan todas las reglas.
+- Comando de validación: `uv run python scripts/validate_plan.py` (por defecto `data/plans/2005`; acepta otro directorio de plan).
 
 ## Casos de ejemplo (base para tests del motor)
 

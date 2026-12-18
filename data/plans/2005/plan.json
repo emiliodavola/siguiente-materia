@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "plan_id": "2005",
+  "name": "Licenciatura en Estadística — Plan 2005",
+  "institution": "Universidad Nacional de Tres de Febrero",
+  "duration_unit": "term",
+  "elective_groups": [
+    {
+      "id": "optativas",
+      "choose": 2
+    }
+  ],
+  "sources": [
+    "https://untref.edu.ar/carrera/estadistica",
+    "Legacy Plan 2005 CSV and ProjectLibre prototype"
+  ]
+}
