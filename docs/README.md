@@ -1,0 +1,14 @@
+# Documentation
+
+English is the primary documentation language. Every document under `docs/` has a neutral-Spanish counterpart named with the `_ES` suffix before the file extension (for example, `foo.md` and `foo_ES.md`). Keep both versions in sync in the same pull request.
+
+## Index
+
+- [Project README](../README.md) ([Español](../README_ES.md))
+- [Repository conventions](../AGENTS.md)
+
+Technical and product documentation will be added as the implementation progresses; see issues [#1](https://github.com/emiliodavola/siguiente-materia/issues/1) and [#2](https://github.com/emiliodavola/siguiente-materia/issues/2).
+
+---
+
+[Español](README_ES.md)
