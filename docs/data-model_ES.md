@@ -29,10 +29,19 @@ data/plans/2005/
   "name": "Licenciatura en Estadística — Plan 2005",
   "institution": "Universidad Nacional de Tres de Febrero",
   "duration_unit": "term",
+  "updated_at": "2026-12-18",
   "elective_groups": [{"id": "optativas", "choose": 2}],
   "sources": []
 }
 ```
+
+`updated_at` es metadata opcional (fecha ISO `YYYY-MM-DD`) que la interfaz
+muestra como fecha de versión de los datos; si falta, la interfaz indica que no
+hay fecha de actualización registrada. `sources` enumera referencias de origen
+que se muestran en la interfaz. El lector de metadata web exige que
+`updated_at`, cuando está presente, sea un string no vacío, y que `sources`,
+cuando está presente, sea una lista de strings; el validador canónico del plan
+mantiene sus reglas actuales para estos campos de visualización.
 
 **`subjects.csv`**
 

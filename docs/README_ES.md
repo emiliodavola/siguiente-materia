@@ -10,5 +10,6 @@ El inglés es el idioma principal de la documentación. Cada documento dentro de
 - [Convenciones del repositorio](../AGENTS.md)
 - [Modelo de datos y reglas de planificación — Plan 2005](data-model_ES.md) ([English](data-model.md))
 - [Motor de análisis personalizado — #5](engine_ES.md) ([English](engine.md))
+- [Interfaz interactiva local-first — #6](ui_ES.md) ([English](ui.md))
 
 La documentación técnica y de producto se incorporará a medida que avance la implementación; ver los issues [#1](https://github.com/emiliodavola/siguiente-materia/issues/1) y [#2](https://github.com/emiliodavola/siguiente-materia/issues/2).

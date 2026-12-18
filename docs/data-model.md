@@ -29,10 +29,18 @@ data/plans/2005/
   "name": "Licenciatura en Estadística — Plan 2005",
   "institution": "Universidad Nacional de Tres de Febrero",
   "duration_unit": "term",
+  "updated_at": "2026-12-18",
   "elective_groups": [{"id": "optativas", "choose": 2}],
   "sources": []
 }
 ```
+
+`updated_at` is optional metadata (ISO date `YYYY-MM-DD`) shown by the UI as
+the data version date; when absent the UI states that no update date is
+recorded. `sources` lists origin references shown in the UI. The web metadata
+reader requires `updated_at`, when present, to be a non-empty string and
+`sources`, when present, to be a list of strings; the canonical plan validator
+keeps its existing rules for these display fields.
 
 **`subjects.csv`**
 

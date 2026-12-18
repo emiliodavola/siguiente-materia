@@ -26,6 +26,16 @@ uv sync --frozen
 uv run pre-commit install
 ```
 
+Ejecutar la interfaz web local-first (app estática en el navegador más API JSON
+sin estado con la biblioteca estándar):
+
+```bash
+uv run python scripts/serve_ui.py
+```
+
+Abrir <http://127.0.0.1:8000/>. Usar `--host`, `--port` o `--plan-dir` para
+cambiar los valores por defecto; ver [docs/ui_ES.md](docs/ui_ES.md).
+
 Los tests se ejecutan con `uv run pytest`. Las convenciones del repositorio están en [AGENTS.md](AGENTS.md).
 
 ## Licencia y seguridad
