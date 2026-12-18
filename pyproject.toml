@@ -13,7 +13,9 @@ license-files = ["LICENSE"]
 authors = [
     { name = "Emilio Dávola", email = "emidavola@gmail.com" },
 ]
-dependencies = []
+dependencies = [
+    "ortools>=9.15.6755",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/siguiente_materia"]
