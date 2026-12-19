@@ -12,5 +12,6 @@ El inglés es el idioma principal de la documentación. Cada documento dentro de
 - [Motor de análisis personalizado — #5](engine_ES.md) ([English](engine.md))
 - [Interfaz interactiva local-first — #6](ui_ES.md) ([English](ui.md))
 - [Validación con casos reales y piloto — #8](validation_ES.md) ([English](validation.md))
+- [Operación y despliegue — #7](operations_ES.md) ([English](operations.md))
 
 La documentación técnica y de producto se incorporará a medida que avance la implementación; ver los issues [#1](https://github.com/emiliodavola/siguiente-materia/issues/1) y [#2](https://github.com/emiliodavola/siguiente-materia/issues/2).

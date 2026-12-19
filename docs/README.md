@@ -10,6 +10,7 @@ English is the primary documentation language. Every document under `docs/` has 
 - [Personalized analysis engine — #5](engine.md) ([Español](engine_ES.md))
 - [Local-first interactive UI — #6](ui.md) ([Español](ui_ES.md))
 - [Validation with real cases and pilot — #8](validation.md) ([Español](validation_ES.md))
+- [Operations and deployment — #7](operations.md) ([Español](operations_ES.md))
 
 Technical and product documentation will be added as the implementation progresses; see issues [#1](https://github.com/emiliodavola/siguiente-materia/issues/1) and [#2](https://github.com/emiliodavola/siguiente-materia/issues/2).
 

@@ -1,0 +1,34 @@
+# Version control and local agent tooling
+.git
+.gitignore
+.github
+.atl
+
+# Local environments and caches
+.venv
+.venv/
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.pre-commit-config.yaml
+.editorconfig
+.gitattributes
+
+# Secrets and local environment files
+.env
+.env.*
+
+# Not needed at runtime
+tests
+docs
+odd
+AGENTS.md
+SECURITY.md
+README_ES.md
+
+# Legacy reference artifacts
+cpm_carrera.R
+plan_estudio.csv
+plan_estudio.pod
