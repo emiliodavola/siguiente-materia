@@ -174,18 +174,24 @@ Pasos humanos únicos (sin credenciales en el repositorio):
 
 ## Lista de despliegue
 
-- [ ] Elegir el hosting de contenedores y la visibilidad del repositorio;
-      obtener aprobación humana explícita para cualquiera de las dos.
-- [ ] Configurar la conexión de cuenta/repositorio o token de API fuera de git;
-      no se commitean secretos.
-- [ ] Construir la imagen desde el repositorio (`docker build`).
-- [ ] Confirmar el manejo de `PORT` y configurar el health check en
+- [x] Elegir el hosting de contenedores y la visibilidad del repositorio:
+      servicio web Docker gratuito de Render; el repositorio sigue privado.
+- [x] Configurar la conexión de cuenta/repositorio fuera de git; no se
+      commitean secretos.
+- [x] Construir la imagen desde el repositorio (`docker build`) y en Render.
+- [x] Confirmar el manejo de `PORT` y configurar el health check en
       `/api/plan`.
-- [ ] Desplegar desde `main` y esperar que el health check pase.
-- [ ] Correr `uv run python scripts/smoke_deployment.py <url-desplegada>`; el
-      código de salida debe ser `0`.
-- [ ] Verificar privacidad, versión/fecha de datos, fuentes y disclaimer (abajo).
-- [ ] Registrar la URL pública en el issue #7.
+- [x] Desplegar desde `main` y esperar que el health check pase.
+- [x] Correr `uv run python scripts/smoke_deployment.py <url-desplegada>`; el
+      código de salida fue `0` (2026-12-19, commit `a4a7398`).
+- [x] Verificar de forma estructural privacidad, versión/fecha de datos, fuentes
+      y disclaimer en la página/API desplegadas: disclaimer no oficial y
+      supuestos visibles, `updated_at` `2026-12-18`, fuentes presentes, sin
+      campos personales en `/api/plan`, clave `localStorage`
+      `siguiente-materia:ui:v1`, sin URLs de terceros y sin archivos de secretos
+      versionados.
+- [ ] Completar el chequeo manual de DevTools del navegador (abajo).
+- [x] Registrar la URL pública en el issue #7.
 - [ ] Pedir aprobación humana antes de compartir el enlace; tampoco compartirlo
       antes de la aprobación de piloto/facultad del issue #8.
 
@@ -248,22 +254,23 @@ Pasos humanos únicos (sin credenciales en el repositorio):
   esto antes de que crezca el tráfico público.
 - El estado del navegador es por dispositivo/perfil y no se sincroniza.
 
-## Aprobación humana pendiente
+## Estado del despliegue y compuertas pendientes
 
-El issue #7 sigue abierto hasta que una URL pública pase
-`scripts/smoke_deployment.py` y la lista de arriba. Decisiones y acciones
-humanas pendientes:
+Al 2026-12-19, el Blueprint de Render está aplicado (`siguiente-materia-cw79`)
+y el servicio está en vivo desde `main`, commit `a4a7398`; el smoke check del
+despliegue pasó y la URL está registrada en el issue #7. El repositorio sigue
+privado y no se commitearon secretos.
 
-- cuenta del hosting de contenedores y autorización del repositorio privado
-  (por ejemplo, servicio web Docker gratuito de Render con la conexión de
-  GitHub App);
-- cualquier token de API o credencial guardada fuera de git;
-- autorización explícita de salida a producción para publicar la URL;
-- validación de piloto/facultad del issue #8 antes de compartir el enlace
-  público.
+Compuertas humanas pendientes para cerrar #7 y compartir el enlace ampliamente:
 
-El camino de despliegue de este pull request referencia `Refs #7`, no
-`Closes #7`.
+- completar el chequeo manual de DevTools del navegador en "Verificación de
+  privacidad";
+- completar la revisión de facultad/coordinación y el piloto estudiantil del
+  issue #8, y triagear el feedback en issues o ajustes;
+- registrar la aprobación explícita antes de compartir el enlace ampliamente.
+
+El PR de despliegue referenció `Refs #7`, no `Closes #7`; el issue #7 sigue
+abierto hasta cumplir las compuertas de arriba.
 
 ## Documentos relacionados
 

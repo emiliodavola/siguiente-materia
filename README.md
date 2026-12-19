@@ -6,16 +6,16 @@ An interactive, local-first degree-planning tool for Spanish-speaking students: 
 
 ## Project status
 
-Repository in bootstrap stage. The roadmap and acceptance criteria live in the issues:
+Phase 1 MVP is implemented and deployed on Render for validation. The roadmap and acceptance criteria live in the issues:
 
 - [#1 — Phase 1: interactive MVP without offering sync](https://github.com/emiliodavola/siguiente-materia/issues/1)
 - [#2 — Phase 2: offering sync and new study plan (medium term)](https://github.com/emiliodavola/siguiente-materia/issues/2)
 
 Phase 1 assumes every subject is offered every term; availability is modeled behind a replaceable mask for Phase 2. Student state is stored locally in the browser, with no accounts and no server-side student state; the exact CP-SAT solver runs in a small stateless JSON API.
 
-The legacy CPM prototype (R script, CSV data and ProjectLibre file) is kept out of this initial version as a local reference until it is replaced in issues #3 and #4.
+The legacy CPM prototype (R script, CSV data and ProjectLibre file) remains a local-only historical reference; it is not used by the application.
 
-The MVP is not yet published. See [docs/operations.md](docs/operations.md) for the deployment topology, container path and pending hosting gate.
+The Phase 1 MVP is deployed on Render for validation; its public link is not shared until the #8 pilot/faculty approval. See [docs/operations.md](docs/operations.md) for the deployment topology, current status and remaining gates.
 
 ## Development
 
@@ -54,7 +54,7 @@ docker run --rm -p 8000:8000 siguiente-materia
 uv run python scripts/smoke_deployment.py http://127.0.0.1:8000
 ```
 
-The hosting blueprint (`render.yaml`), one-time account and credential approvals, privacy verification, rollback and live status are in [docs/operations.md](docs/operations.md) ([Español](docs/operations_ES.md)). Live publication is still blocked on the host account/credentials and explicit go-live authorization; do not share a public link before the #8 pilot/faculty approval either.
+The hosting blueprint (`render.yaml`), deployment status, privacy verification, rollback and remaining gates are in [docs/operations.md](docs/operations.md) ([Español](docs/operations_ES.md)). The Render Blueprint is applied and the deployed service passes the smoke check; the URL is recorded in issue #7 and is not shared broadly until the #8 pilot/faculty approval.
 
 ## License and security
 

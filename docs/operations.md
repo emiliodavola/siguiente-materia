@@ -167,17 +167,22 @@ One-time human steps (no credentials in the repository):
 
 ## Deployment checklist
 
-- [ ] Choose the container host and repository visibility; get explicit human
-      approval for either decision.
-- [ ] Configure the host account/repository connection or API token outside
-      git; no secrets are committed.
-- [ ] Build the image from the repository (`docker build`).
-- [ ] Confirm `PORT` handling and set the health check to `/api/plan`.
-- [ ] Deploy from `main` and wait for the health check to pass.
-- [ ] Run `uv run python scripts/smoke_deployment.py <deployed-url>`; exit code
-      must be `0`.
-- [ ] Verify privacy, data version/date, sources and disclaimer (below).
-- [ ] Record the public URL in issue #7.
+- [x] Choose the container host and repository visibility: Render free Docker
+      web service; the repository stays private.
+- [x] Configure the host account/repository connection outside git; no secrets
+      are committed.
+- [x] Build the image from the repository (`docker build`) and on Render.
+- [x] Confirm `PORT` handling and set the health check to `/api/plan`.
+- [x] Deploy from `main` and wait for the health check to pass.
+- [x] Run `uv run python scripts/smoke_deployment.py <deployed-url>`; exit code
+      was `0` (2026-12-19, commit `a4a7398`).
+- [x] Verify privacy, data version/date, sources and disclaimer structurally on
+      the deployed page/API: unofficial disclaimer and visible assumptions,
+      `updated_at` `2026-12-18`, sources present, no personal fields in
+      `/api/plan`, `localStorage` key `siguiente-materia:ui:v1`, no third-party
+      URLs, and no tracked secret files.
+- [ ] Complete the manual browser DevTools check below.
+- [x] Record the public URL in issue #7.
 - [ ] Ask for human approval before sharing the link; do not share it before
       the #8 pilot/faculty approval either.
 
@@ -234,19 +239,22 @@ One-time human steps (no credentials in the repository):
   public traffic grows.
 - Browser state is per device/profile and is not synced.
 
-## Remaining human gate
+## Deployment status and remaining gates
 
-Issue #7 stays open until a public URL passes `scripts/smoke_deployment.py` and
-the checklist above. Remaining human decisions and actions:
+As of 2026-12-19, the Render Blueprint is applied (`siguiente-materia-cw79`)
+and the service is live from `main` commit `a4a7398`; the deployment smoke
+check passed and the URL is recorded in issue #7. The repository remains
+private and no secrets were committed.
 
-- container host account and private-repository authorization (for example,
-  Render free Docker web service with the GitHub App connection);
-- any API token or credential stored outside git;
-- explicit go-live authorization to publish the URL;
-- #8 pilot/faculty validation before sharing the public link.
+Remaining human gates before closing #7 and sharing the link broadly:
 
-The deployment path in this pull request references `Refs #7`, not
-`Closes #7`.
+- complete the manual browser DevTools check under "Privacy verification";
+- complete the #8 faculty/coordination review and student pilot, and triage
+  feedback into issues or adjustments;
+- record explicit approval before sharing the link broadly.
+
+The deployment PR referenced `Refs #7`, not `Closes #7`; issue #7 remains
+open until the gates above are satisfied.
 
 ## Related docs
 
