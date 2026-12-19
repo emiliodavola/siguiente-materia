@@ -1,0 +1,15 @@
+# Render Blueprint for the siguiente-materia web service (issue #7).
+# Applying it needs a one-time human account and repository connection;
+# no credentials or secrets are stored in this repository.
+# Render injects PORT and the container listens on 0.0.0.0:${PORT:-8000}.
+services:
+  - type: web
+    name: siguiente-materia
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/plan
+    autoDeployTrigger: checksPass
