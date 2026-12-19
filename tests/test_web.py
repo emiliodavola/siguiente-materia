@@ -448,22 +448,22 @@ def test_http_server_smoke_routes_and_errors() -> None:
         index_body: bytes = _http_request(base_url + "/")[2]
         assert index_status == 200
         assert b"Siguiente materia" in index_body
-        assert b"/graph.html" in index_body
-        graph_status: int = _http_request(base_url + "/graph.html")[0]
-        graph_body: bytes = _http_request(base_url + "/graph.html")[2]
-        assert graph_status == 200
-        assert b"Siguiente materia" in graph_body
-        assert b"Vista lista" in graph_body
-        assert b"graph.css" in graph_body
-        assert b"graph.js" in graph_body
+        assert b"/app.js" in index_body
+        assert b"graph.css" in index_body
+        assert b"Vista lista" not in index_body
+        assert b"graph.html" not in index_body
+        removed_graph_status: int = _http_request(base_url + "/graph.html")[0]
+        assert removed_graph_status == 404
+        removed_graph_js_status: int = _http_request(base_url + "/graph.js")[0]
+        assert removed_graph_js_status == 404
         graph_css_status: int = _http_request(base_url + "/graph.css")[0]
         assert graph_css_status == 200
-        graph_js_status: int = _http_request(base_url + "/graph.js")[0]
-        graph_js_body: bytes = _http_request(base_url + "/graph.js")[2]
-        assert graph_js_status == 200
-        assert b"siguiente-materia:ui:v1" in graph_js_body
-        assert b"/api/analyze" in graph_js_body
-        assert b"/api/simulate" in graph_js_body
+        app_js_status: int = _http_request(base_url + "/app.js")[0]
+        app_js_body: bytes = _http_request(base_url + "/app.js")[2]
+        assert app_js_status == 200
+        assert b"siguiente-materia:ui:v1" in app_js_body
+        assert b"/api/analyze" in app_js_body
+        assert b"/api/simulate" in app_js_body
         plan_status: int = _http_request(base_url + "/api/plan")[0]
         plan_body: dict[str, object] = cast(
             dict[str, object], json.loads(_http_request(base_url + "/api/plan")[2].decode("utf-8"))
