@@ -4,7 +4,8 @@
 # Render injects PORT and the container listens on 0.0.0.0:${PORT:-8000}.
 services:
   - type: web
-    name: siguiente-materia
+    # The onrender.com slug is fixed at creation; keep this globally unique name.
+    name: siguientemateria
     runtime: docker
     plan: free
     region: oregon

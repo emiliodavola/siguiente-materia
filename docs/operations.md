@@ -130,7 +130,7 @@ sends identity.
 |---|---|
 | `type` | `web` |
 | `runtime` | `docker` |
-| `name` | `siguiente-materia` |
+| `name` | `siguientemateria` |
 | `plan` | `free` |
 | `region` | `oregon` |
 | `branch` | `main` |
@@ -142,6 +142,11 @@ These keys follow the official Render Blueprint reference (verified
 2026-12-19). Render injects `PORT`; the container command already uses
 `${PORT:-8000}`. `checksPass` ties automatic deploys to the repository CI
 checks; the Blueprint itself commits no secrets.
+
+Render fixes the `onrender.com` slug when a service is created; renaming an
+existing service does not change its URL. The service name above
+(`siguientemateria`) was chosen to keep the public URL free of a random
+collision suffix.
 
 One-time human steps (no credentials in the repository):
 
@@ -241,10 +246,10 @@ One-time human steps (no credentials in the repository):
 
 ## Deployment status and remaining gates
 
-As of 2026-12-19, the Render Blueprint is applied (`siguiente-materia-cw79`)
-and the service is live from `main` commit `a4a7398`; the deployment smoke
-check passed and the URL is recorded in issue #7. The repository remains
-private and no secrets were committed.
+As of 2026-12-19, the Render service is live as `siguientemateria` (clean
+`onrender.com` slug) from `main` commit `031faa8`; the deployment smoke check
+passed and the URL is recorded in issue #7. The repository remains private and
+no secrets were committed.
 
 Remaining human gates before closing #7 and sharing the link broadly:
 

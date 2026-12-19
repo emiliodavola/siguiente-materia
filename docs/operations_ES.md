@@ -136,7 +136,7 @@ envía identidad.
 |---|---|
 | `type` | `web` |
 | `runtime` | `docker` |
-| `name` | `siguiente-materia` |
+| `name` | `siguientemateria` |
 | `plan` | `free` |
 | `region` | `oregon` |
 | `branch` | `main` |
@@ -148,6 +148,11 @@ Estas claves siguen la referencia oficial de Render Blueprint (verificada el
 2026-12-19). Render inyecta `PORT`; el comando del contenedor ya usa
 `${PORT:-8000}`. `checksPass` ata los despliegues automáticos a los chequeos de
 CI del repositorio; el Blueprint no compromete secretos.
+
+Render fija el slug `onrender.com` cuando se crea el servicio; renombrar un
+servicio existente no cambia su URL. El nombre de servicio de arriba
+(`siguientemateria`) se eligió para mantener la URL pública sin un sufijo
+aleatorio de colisión.
 
 Pasos humanos únicos (sin credenciales en el repositorio):
 
@@ -256,8 +261,8 @@ Pasos humanos únicos (sin credenciales en el repositorio):
 
 ## Estado del despliegue y compuertas pendientes
 
-Al 2026-12-19, el Blueprint de Render está aplicado (`siguiente-materia-cw79`)
-y el servicio está en vivo desde `main`, commit `a4a7398`; el smoke check del
+Al 2026-12-19, el servicio de Render está en vivo como `siguientemateria` (slug
+`onrender.com` limpio) desde `main`, commit `031faa8`; el smoke check del
 despliegue pasó y la URL está registrada en el issue #7. El repositorio sigue
 privado y no se commitearon secretos.
 
