@@ -8,16 +8,16 @@ Herramienta interactiva y local-first para que estudiantes hispanohablantes regi
 
 ## Estado del proyecto
 
-Repositorio en etapa de bootstrap. El plan de trabajo y los criterios de aceptación están en los issues:
+La Fase 1 del MVP está implementada y desplegada en Render para validación. El plan de trabajo y los criterios de aceptación están en los issues:
 
 - [#1 — Fase 1: MVP interactivo sin sincronización de oferta](https://github.com/emiliodavola/siguiente-materia/issues/1)
 - [#2 — Fase 2: sincronización de oferta y plan nuevo (mediano plazo)](https://github.com/emiliodavola/siguiente-materia/issues/2)
 
 La Fase 1 asume que todas las materias se ofrecen en todos los cuatrimestres; la disponibilidad queda modelada como una máscara reemplazable para la Fase 2. El estado del estudiante se guarda localmente en el navegador, sin cuentas ni estado del estudiante en el servidor; el solver exacto CP-SAT corre en una API JSON pequeña y sin estado.
 
-El prototipo legado de CPM (script R, datos CSV y archivo ProjectLibre) queda fuera de esta versión inicial como referencia local hasta ser reemplazado en los issues #3 y #4.
+El prototipo legado de CPM (script R, datos CSV y archivo ProjectLibre) queda como referencia histórica solo local; la aplicación no lo usa.
 
-El MVP aún no está publicado. Ver [docs/operations_ES.md](docs/operations_ES.md) para la topología de despliegue, el camino de contenedor y la aprobación de hosting pendiente.
+La Fase 1 del MVP está desplegada en Render para validación; el enlace público no se comparte hasta la aprobación de piloto/facultad del issue #8. Ver [docs/operations_ES.md](docs/operations_ES.md) para la topología de despliegue, el estado actual y las compuertas pendientes.
 
 ## Desarrollo
 
@@ -58,7 +58,7 @@ docker run --rm -p 8000:8000 siguiente-materia
 uv run python scripts/smoke_deployment.py http://127.0.0.1:8000
 ```
 
-El blueprint de hosting (`render.yaml`), las aprobaciones únicas de cuenta y credenciales, la verificación de privacidad, el rollback y el estado en vivo están en [docs/operations_ES.md](docs/operations_ES.md) ([English](docs/operations.md)). La publicación en vivo sigue bloqueada por la cuenta/credenciales del hosting y la autorización explícita de salida a producción; tampoco compartir un enlace público antes de la aprobación de piloto/facultad del issue #8.
+El blueprint de hosting (`render.yaml`), el estado del despliegue, la verificación de privacidad, el rollback y las compuertas pendientes están en [docs/operations_ES.md](docs/operations_ES.md) ([English](docs/operations.md)). El Blueprint de Render está aplicado y el servicio desplegado pasa el smoke check; la URL está registrada en el issue #7 y no se comparte ampliamente hasta la aprobación de piloto/facultad del issue #8.
 
 ## Licencia y seguridad
 
