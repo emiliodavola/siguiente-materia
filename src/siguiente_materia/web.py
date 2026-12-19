@@ -122,9 +122,15 @@ def build_plan_payload(
         metadata: Optional display metadata for the UI.
 
     Returns:
-        JSON-compatible plan details without prerequisite rule logic.
+        JSON-compatible plan details with prerequisite edges for display and
+        without prerequisite rule logic.
     """
     resolved_metadata: PlanMetadata = metadata if metadata is not None else PlanMetadata()
+    prerequisites: list[dict[str, str]] = [
+        {"subject_id": subject_id, "prerequisite_id": prerequisite_id}
+        for subject_id in sorted(plan.prerequisites)
+        for prerequisite_id in sorted(plan.prerequisites[subject_id])
+    ]
     return {
         "plan_id": plan.plan_id,
         "name": plan.name,
@@ -144,6 +150,7 @@ def build_plan_payload(
             }
             for subject in plan.subjects
         ],
+        "prerequisites": prerequisites,
     }
 
 

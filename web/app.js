@@ -1,11 +1,13 @@
 "use strict";
 
 /**
- * Local-first browser UI for siguiente-materia.
+ * Local-first graph view for siguiente-materia.
  *
- * The UI only renders the canonical plan payload and engine responses. It does
- * not compute eligibility, prerequisites or graduation rules; those stay in the
- * Python engine behind the same-origin stateless API.
+ * The view renders the canonical plan as a layered prerequisite DAG and
+ * delegates every academic rule to the Python engine behind the same-origin
+ * stateless API. The prerequisite edges returned by `GET /api/plan` are used
+ * only to draw the graph; eligibility, graduation terms and the critical path
+ * come exclusively from `/api/analyze` and `/api/simulate`.
  */
 
 const STORAGE_KEY = "siguiente-materia:ui:v1";
@@ -20,12 +22,30 @@ const STATUS_LABELS = {
   approved: "Aprobada",
 };
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+const NODE_WIDTH = 220;
+const NODE_H_GAP = 130;
+const NODE_V_GAP = 24;
+const GRAPH_PADDING = 36;
+const CHARS_PER_LINE = 24;
+const NAME_LINE_HEIGHT = 16.25;
+const NODE_BASE_HEIGHT = 42;
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 2;
+const ZOOM_STEP = 0.15;
+
 /**
  * @typedef {Object} Subject
  * @property {string} id
  * @property {string} name
  * @property {string} kind
  * @property {string | null} elective_group
+ */
+
+/**
+ * @typedef {Object} PrerequisiteEdge
+ * @property {string} subject_id
+ * @property {string} prerequisite_id
  */
 
 /**
@@ -38,6 +58,7 @@ const STATUS_LABELS = {
  * @property {string[]} sources
  * @property {{id: string, choose: number}[]} elective_groups
  * @property {Subject[]} subjects
+ * @property {PrerequisiteEdge[]} prerequisites
  */
 
 /**
@@ -67,11 +88,22 @@ const els = {
   maxCourses: document.getElementById("max-courses"),
   objective: document.getElementById("objective"),
   subjectSearch: document.getElementById("subject-search"),
-  subjectGroups: document.getElementById("subject-groups"),
-  subjectEmpty: document.getElementById("subject-empty"),
+  searchHint: document.getElementById("search-hint"),
   analyzeButton: document.getElementById("analyze-button"),
   exampleButton: document.getElementById("example-button"),
   resetButton: document.getElementById("reset-button"),
+  graphViewport: document.getElementById("graph-viewport"),
+  graphSizer: document.getElementById("graph-sizer"),
+  graphStage: document.getElementById("graph-stage"),
+  graphEdges: document.getElementById("graph-edges"),
+  graphNodes: document.getElementById("graph-nodes"),
+  zoomOutButton: document.getElementById("zoom-out-button"),
+  zoomInButton: document.getElementById("zoom-in-button"),
+  zoomResetButton: document.getElementById("zoom-reset-button"),
+  zoomLevel: document.getElementById("zoom-level"),
+  nodeEditor: document.getElementById("node-editor"),
+  nodeEditorSubject: document.getElementById("node-editor-subject"),
+  nodeStatusSelect: document.getElementById("node-status-select"),
   resultsSection: document.getElementById("results-section"),
   resultsSummary: document.getElementById("results-summary"),
   timeline: document.getElementById("timeline"),
@@ -92,9 +124,16 @@ const state = {
   maxCoursesPerTerm: DEFAULT_MAX_COURSES,
   objective: DEFAULT_OBJECTIVE,
   lastAnalysis: null,
-  subjectRows: [],
   analysisLoading: false,
   simulationLoading: false,
+  selectedSubjectId: null,
+  layout: null,
+  nodeElements: new Map(),
+  edgeElements: [],
+  eligibleIds: new Set(),
+  criticalIds: new Set(),
+  criticalEdgeKeys: new Set(),
+  zoom: 1,
 };
 
 let analysisSeq = 0;
@@ -324,126 +363,558 @@ function renderPlanInfo(plan) {
   appendMetaItem("Fuentes", createSourceList(plan.sources));
 }
 
+/* --------------------------------------------------------------------------
+ * Layered DAG layout (visualization of canonical plan data only)
+ * ------------------------------------------------------------------------ */
+
+function nodeLineCount(name) {
+  const length = typeof name === "string" ? name.length : 0;
+  return Math.max(1, Math.ceil(length / CHARS_PER_LINE));
+}
+
+function nodeHeight(subject) {
+  return Math.round(NODE_BASE_HEIGHT + nodeLineCount(subject.name) * NAME_LINE_HEIGHT);
+}
+
+function collectEdges(plan, subjectIds) {
+  const edges = [];
+  const seen = new Set();
+  const rawEdges = Array.isArray(plan.prerequisites) ? plan.prerequisites : [];
+  for (const raw of rawEdges) {
+    if (
+      !raw ||
+      typeof raw.subject_id !== "string" ||
+      typeof raw.prerequisite_id !== "string"
+    ) {
+      continue;
+    }
+    const subjectId = raw.subject_id;
+    const prerequisiteId = raw.prerequisite_id;
+    if (!subjectIds.has(subjectId) || !subjectIds.has(prerequisiteId)) {
+      continue;
+    }
+    const key = `${prerequisiteId}->${subjectId}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    edges.push({ subjectId, prerequisiteId, key });
+  }
+  return edges;
+}
+
+function pairKey(first, second) {
+  return first < second ? `${first}|${second}` : `${second}|${first}`;
+}
+
+function computeLayout(plan) {
+  const subjects = Array.isArray(plan.subjects)
+    ? plan.subjects.filter(
+        (subject) =>
+          subject &&
+          typeof subject.id === "string" &&
+          typeof subject.name === "string",
+      )
+    : [];
+  if (subjects.length === 0) {
+    return {
+      nodes: [],
+      nodeById: new Map(),
+      edges: [],
+      orderedByLevel: new Map(),
+      width: 0,
+      height: 0,
+    };
+  }
+  const subjectIds = new Set(subjects.map((subject) => subject.id));
+  const edges = collectEdges(plan, subjectIds);
+  const prereqsBySubject = new Map();
+  const childrenByPrereq = new Map();
+  const orderIndex = new Map();
+  for (const subject of subjects) {
+    prereqsBySubject.set(subject.id, []);
+    childrenByPrereq.set(subject.id, []);
+    orderIndex.set(subject.id, orderIndex.size);
+  }
+  for (const edge of edges) {
+    prereqsBySubject.get(edge.subjectId).push(edge.prerequisiteId);
+    childrenByPrereq.get(edge.prerequisiteId).push(edge.subjectId);
+  }
+
+  const indegree = new Map();
+  const levelById = new Map();
+  for (const subject of subjects) {
+    indegree.set(subject.id, prereqsBySubject.get(subject.id).length);
+    levelById.set(subject.id, 0);
+  }
+  const queue = subjects
+    .filter((subject) => indegree.get(subject.id) === 0)
+    .map((subject) => subject.id);
+  let head = 0;
+  while (head < queue.length) {
+    const current = queue[head];
+    head += 1;
+    for (const child of childrenByPrereq.get(current)) {
+      const candidate = levelById.get(current) + 1;
+      if (candidate > levelById.get(child)) {
+        levelById.set(child, candidate);
+      }
+      const remaining = indegree.get(child) - 1;
+      indegree.set(child, remaining);
+      if (remaining === 0) {
+        queue.push(child);
+      }
+    }
+  }
+
+  const groups = new Map();
+  for (const subject of subjects) {
+    const level = levelById.get(subject.id);
+    if (!groups.has(level)) {
+      groups.set(level, []);
+    }
+    groups.get(level).push(subject);
+  }
+  const levelNumbers = Array.from(groups.keys()).sort((first, second) => first - second);
+  const rowIndexById = new Map();
+  const orderedByLevel = new Map();
+  for (const level of levelNumbers) {
+    const entries = groups.get(level).map((subject) => {
+      const prereqs = prereqsBySubject.get(subject.id);
+      let total = 0;
+      let count = 0;
+      for (const prereqId of prereqs) {
+        const prereqLevel = levelById.get(prereqId);
+        const prereqRows = orderedByLevel.get(prereqLevel);
+        const prereqIndex = rowIndexById.get(prereqId);
+        if (!prereqRows || typeof prereqIndex !== "number") {
+          continue;
+        }
+        total += prereqIndex / Math.max(prereqRows.length - 1, 1);
+        count += 1;
+      }
+      return {
+        subject,
+        barycenter: count > 0 ? total / count : 0,
+        order: orderIndex.get(subject.id),
+      };
+    });
+    entries.sort((first, second) => {
+      if (first.barycenter !== second.barycenter) {
+        return first.barycenter - second.barycenter;
+      }
+      return first.order - second.order;
+    });
+    const ordered = entries.map((entry) => entry.subject);
+    ordered.forEach((subject, index) => rowIndexById.set(subject.id, index));
+    orderedByLevel.set(level, ordered);
+  }
+
+  const columnHeights = new Map();
+  let maxColumnHeight = 0;
+  for (const level of levelNumbers) {
+    const ordered = orderedByLevel.get(level);
+    let columnHeight = 0;
+    ordered.forEach((subject, index) => {
+      columnHeight += nodeHeight(subject);
+      if (index < ordered.length - 1) {
+        columnHeight += NODE_V_GAP;
+      }
+    });
+    columnHeights.set(level, columnHeight);
+    if (columnHeight > maxColumnHeight) {
+      maxColumnHeight = columnHeight;
+    }
+  }
+
+  const nodes = [];
+  const nodeById = new Map();
+  levelNumbers.forEach((level, columnIndex) => {
+    const ordered = orderedByLevel.get(level);
+    const columnHeight = columnHeights.get(level);
+    let y = GRAPH_PADDING + (maxColumnHeight - columnHeight) / 2;
+    const x = GRAPH_PADDING + columnIndex * (NODE_WIDTH + NODE_H_GAP);
+    for (const subject of ordered) {
+      const height = nodeHeight(subject);
+      const node = { subject, level, x, y, width: NODE_WIDTH, height };
+      nodes.push(node);
+      nodeById.set(subject.id, node);
+      y += height + NODE_V_GAP;
+    }
+  });
+
+  const layoutEdges = [];
+  for (const edge of edges) {
+    const from = nodeById.get(edge.prerequisiteId);
+    const to = nodeById.get(edge.subjectId);
+    if (!from || !to) {
+      continue;
+    }
+    layoutEdges.push({
+      key: edge.key,
+      fromId: edge.prerequisiteId,
+      toId: edge.subjectId,
+    });
+  }
+
+  const width =
+    GRAPH_PADDING * 2 +
+    levelNumbers.length * NODE_WIDTH +
+    (levelNumbers.length - 1) * NODE_H_GAP;
+  const height = GRAPH_PADDING * 2 + maxColumnHeight;
+  return { nodes, nodeById, edges: layoutEdges, orderedByLevel, width, height };
+}
+
+/* --------------------------------------------------------------------------
+ * SVG and DOM rendering (no innerHTML with server or user data)
+ * ------------------------------------------------------------------------ */
+
+function createSvgElement(tagName, attributes) {
+  const element = document.createElementNS(SVG_NS, tagName);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, String(value));
+  }
+  return element;
+}
+
+function appendArrowMarkers(svg) {
+  const defs = createSvgElement("defs", {});
+  const markers = [
+    { id: "edge-arrow-normal", color: "#8796aa" },
+    { id: "edge-arrow-selected", color: "#1c4f8a" },
+    { id: "edge-arrow-critical", color: "#b42318" },
+  ];
+  for (const markerSpec of markers) {
+    const marker = createSvgElement("marker", {
+      id: markerSpec.id,
+      viewBox: "0 0 10 10",
+      refX: "8",
+      refY: "5",
+      markerWidth: "8",
+      markerHeight: "8",
+      markerUnits: "userSpaceOnUse",
+      orient: "auto",
+    });
+    const arrow = createSvgElement("path", {
+      d: "M 0 0 L 10 5 L 0 10 z",
+      fill: markerSpec.color,
+    });
+    marker.appendChild(arrow);
+    defs.appendChild(marker);
+  }
+  svg.appendChild(defs);
+}
+
+function renderNodeFlags(flagsSpan, eligible, critical) {
+  flagsSpan.replaceChildren();
+  if (eligible) {
+    const badge = document.createElement("span");
+    badge.className = "graph-flag flag-eligible";
+    badge.textContent = "Habilitada";
+    flagsSpan.appendChild(badge);
+  }
+  if (critical) {
+    const badge = document.createElement("span");
+    badge.className = "graph-flag flag-critical";
+    badge.textContent = "Crítica";
+    flagsSpan.appendChild(badge);
+  }
+  flagsSpan.hidden = !eligible && !critical;
+}
+
+function syncNodeVisuals() {
+  for (const [subjectId, ref] of state.nodeElements) {
+    const status = VALID_STATUSES.includes(state.statuses[subjectId])
+      ? state.statuses[subjectId]
+      : "pending";
+    const eligible = state.eligibleIds.has(subjectId);
+    const critical = state.criticalIds.has(subjectId);
+    const selected = state.selectedSubjectId === subjectId;
+    ref.statusSpan.textContent = STATUS_LABELS[status];
+    for (const candidate of VALID_STATUSES) {
+      ref.button.classList.toggle(`status-${candidate}`, candidate === status);
+    }
+    ref.button.classList.toggle("is-eligible", eligible);
+    ref.button.classList.toggle("is-critical", critical);
+    ref.button.classList.toggle("is-selected", selected);
+    ref.button.setAttribute("aria-pressed", selected ? "true" : "false");
+    renderNodeFlags(ref.flagsSpan, eligible, critical);
+    const parts = [`${ref.subject.name}: ${STATUS_LABELS[status]}`];
+    if (ref.subject.kind === "elective") {
+      parts.push("optativa");
+    }
+    if (eligible) {
+      parts.push("habilitada para inscribir");
+    }
+    if (critical) {
+      parts.push("en camino crítico");
+    }
+    if (selected) {
+      parts.push("seleccionada");
+    }
+    ref.button.setAttribute("aria-label", parts.join(", "));
+  }
+}
+
+function syncEdgeVisuals() {
+  for (const edge of state.edgeElements) {
+    const critical = state.criticalEdgeKeys.has(edge.key);
+    const selected =
+      Boolean(state.selectedSubjectId) &&
+      (edge.fromId === state.selectedSubjectId || edge.toId === state.selectedSubjectId);
+    edge.element.classList.toggle("is-critical-edge", critical);
+    edge.element.classList.toggle("is-selected-edge", selected);
+    let marker = "url(#edge-arrow-normal)";
+    if (critical) {
+      marker = "url(#edge-arrow-critical)";
+    } else if (selected) {
+      marker = "url(#edge-arrow-selected)";
+    }
+    edge.element.setAttribute("marker-end", marker);
+  }
+}
+
+function subjectMatches(ref, query) {
+  return (
+    query === "" ||
+    normalizeText(ref.subject.name).includes(query) ||
+    normalizeText(ref.subject.id).includes(query)
+  );
+}
+
+function applySubjectFilter() {
+  const query = normalizeText(els.subjectSearch.value || "");
+  let matchCount = 0;
+  for (const ref of state.nodeElements.values()) {
+    const matches = subjectMatches(ref, query);
+    if (matches) {
+      matchCount += 1;
+    }
+    ref.button.classList.toggle("is-match", query !== "" && matches);
+    ref.button.classList.toggle("is-dimmed", query !== "" && !matches);
+  }
+  els.searchHint.textContent =
+    query === "" ? "" : `${matchCount} materia(s) coinciden con la búsqueda.`;
+}
+
+function applyZoom() {
+  if (!state.layout) {
+    els.zoomLevel.textContent = "100%";
+    updateZoomControls();
+    return;
+  }
+  const width = state.layout.width;
+  const height = state.layout.height;
+  els.graphStage.style.width = `${width}px`;
+  els.graphStage.style.height = `${height}px`;
+  els.graphStage.style.transform = `scale(${state.zoom})`;
+  els.graphSizer.style.width = `${Math.round(width * state.zoom)}px`;
+  els.graphSizer.style.height = `${Math.round(height * state.zoom)}px`;
+  els.zoomLevel.textContent = `${Math.round(state.zoom * 100)}%`;
+  updateZoomControls();
+}
+
+function updateZoomControls() {
+  const ready = Boolean(state.plan && state.layout);
+  els.zoomOutButton.disabled = !ready || state.zoom <= MIN_ZOOM + 0.001;
+  els.zoomInButton.disabled = !ready || state.zoom >= MAX_ZOOM - 0.001;
+  els.zoomResetButton.disabled = !ready;
+}
+
+function setZoom(value) {
+  const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(value * 100) / 100));
+  state.zoom = clamped;
+  applyZoom();
+}
+
+function renderGraph() {
+  const layout = state.layout;
+  els.graphEdges.replaceChildren();
+  els.graphNodes.replaceChildren();
+  state.nodeElements = new Map();
+  state.edgeElements = [];
+  if (!layout || layout.nodes.length === 0) {
+    const paragraph = document.createElement("p");
+    paragraph.className = "muted graph-loading";
+    paragraph.textContent = "No hay materias para mostrar.";
+    els.graphNodes.appendChild(paragraph);
+    els.graphStage.style.width = "0px";
+    els.graphStage.style.height = "0px";
+    els.graphSizer.style.width = "0px";
+    els.graphSizer.style.height = "0px";
+    els.zoomLevel.textContent = "100%";
+    updateZoomControls();
+    return;
+  }
+
+  els.graphEdges.setAttribute("width", String(layout.width));
+  els.graphEdges.setAttribute("height", String(layout.height));
+  els.graphEdges.setAttribute("viewBox", `0 0 ${layout.width} ${layout.height}`);
+  appendArrowMarkers(els.graphEdges);
+
+  for (const edge of layout.edges) {
+    const from = layout.nodeById.get(edge.fromId);
+    const to = layout.nodeById.get(edge.toId);
+    if (!from || !to) {
+      continue;
+    }
+    const startX = from.x + from.width;
+    const startY = from.y + from.height / 2;
+    const endX = to.x - 3;
+    const endY = to.y + to.height / 2;
+    const curve = Math.max(24, (endX - startX) * 0.45);
+    const d =
+      `M ${startX} ${startY} C ${startX + curve} ${startY}, ` +
+      `${endX - curve} ${endY}, ${endX} ${endY}`;
+    const path = createSvgElement("path", {
+      d,
+      fill: "none",
+      class: "graph-edge",
+      "marker-end": "url(#edge-arrow-normal)",
+      "data-from": edge.fromId,
+      "data-to": edge.toId,
+    });
+    els.graphEdges.appendChild(path);
+    state.edgeElements.push({
+      element: path,
+      fromId: edge.fromId,
+      toId: edge.toId,
+      key: edge.key,
+    });
+  }
+
+  for (const node of layout.nodes) {
+    const subject = node.subject;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "graph-node";
+    button.dataset.subjectId = subject.id;
+    button.style.left = `${node.x}px`;
+    button.style.top = `${node.y}px`;
+    button.style.width = `${node.width}px`;
+    button.style.height = `${node.height}px`;
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "graph-node-name";
+    nameSpan.textContent = subject.name;
+    const metaSpan = document.createElement("span");
+    metaSpan.className = "graph-node-meta";
+    const statusSpan = document.createElement("span");
+    statusSpan.className = "graph-node-status";
+    metaSpan.appendChild(statusSpan);
+    if (subject.kind === "elective") {
+      const kindSpan = document.createElement("span");
+      kindSpan.textContent = "Optativa";
+      metaSpan.appendChild(kindSpan);
+    }
+    const flagsSpan = document.createElement("span");
+    flagsSpan.className = "graph-node-flags";
+    flagsSpan.hidden = true;
+
+    button.appendChild(nameSpan);
+    button.appendChild(metaSpan);
+    button.appendChild(flagsSpan);
+    button.addEventListener("click", () => selectNode(subject.id));
+    els.graphNodes.appendChild(button);
+    state.nodeElements.set(subject.id, { subject, button, statusSpan, flagsSpan });
+  }
+
+  syncNodeVisuals();
+  syncEdgeVisuals();
+  applySubjectFilter();
+  applyZoom();
+}
+
+/* --------------------------------------------------------------------------
+ * Node selection and status editor
+ * ------------------------------------------------------------------------ */
+
+function refreshNodeEditor() {
+  if (!state.selectedSubjectId || !state.plan) {
+    els.nodeEditor.hidden = true;
+    return;
+  }
+  const subject = state.plan.subjects.find((item) => item.id === state.selectedSubjectId);
+  if (!subject) {
+    state.selectedSubjectId = null;
+    els.nodeEditor.hidden = true;
+    return;
+  }
+  els.nodeEditor.hidden = false;
+  els.nodeEditorSubject.textContent = `${subject.name} (${subject.id})`;
+  els.nodeStatusSelect.setAttribute("aria-label", `Estado de ${subject.name}`);
+  els.nodeStatusSelect.value = VALID_STATUSES.includes(state.statuses[subject.id])
+    ? state.statuses[subject.id]
+    : "pending";
+}
+
+function selectNode(subjectId) {
+  if (!state.plan) {
+    return;
+  }
+  const subject = state.plan.subjects.find((item) => item.id === subjectId);
+  if (!subject) {
+    return;
+  }
+  state.selectedSubjectId = subjectId;
+  refreshNodeEditor();
+  syncNodeVisuals();
+  syncEdgeVisuals();
+  if (typeof els.nodeEditor.scrollIntoView === "function") {
+    els.nodeEditor.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
 function handleStatusChange(subjectId, value) {
   if (!VALID_STATUSES.includes(value)) {
     return;
   }
   state.statuses[subjectId] = value;
   saveState();
+  refreshNodeEditor();
   invalidateResults(
     "Cambiaste el estado de una materia. Ejecutá “Analizar mi situación” para actualizar los resultados.",
   );
 }
 
-function renderSubjects() {
-  const plan = state.plan;
-  clearElement(els.subjectGroups);
-  state.subjectRows = [];
-  if (!plan) {
+function handleNodeStatusChange() {
+  if (!state.selectedSubjectId) {
     return;
   }
-  const groups = [
-    { kind: "mandatory", title: "Materias obligatorias" },
-    { kind: "elective", title: "Materias optativas" },
-  ];
-  for (const group of groups) {
-    const subjects = plan.subjects.filter((subject) => subject.kind === group.kind);
-    if (subjects.length === 0) {
-      continue;
-    }
-    const section = document.createElement("section");
-    section.className = "subject-group";
-    const heading = document.createElement("h3");
-    heading.textContent = `${group.title} (${subjects.length})`;
-    section.appendChild(heading);
-    const tableWrap = document.createElement("div");
-    tableWrap.className = "table-wrap";
-    const table = document.createElement("table");
-    table.className = "subject-table";
-    const head = document.createElement("thead");
-    const headRow = document.createElement("tr");
-    const nameHeader = document.createElement("th");
-    nameHeader.scope = "col";
-    nameHeader.textContent = "Materia";
-    const statusHeader = document.createElement("th");
-    statusHeader.scope = "col";
-    statusHeader.textContent = "Estado";
-    headRow.appendChild(nameHeader);
-    headRow.appendChild(statusHeader);
-    head.appendChild(headRow);
-    table.appendChild(head);
-    const body = document.createElement("tbody");
-    for (const subject of subjects) {
-      const row = document.createElement("tr");
-      const nameCell = document.createElement("td");
-      nameCell.textContent = subject.name;
-      const statusCell = document.createElement("td");
-      const select = document.createElement("select");
-      select.className = "status-select";
-      select.setAttribute("aria-label", `Estado de ${subject.name}`);
-      for (const status of VALID_STATUSES) {
-        const option = document.createElement("option");
-        option.value = status;
-        option.textContent = STATUS_LABELS[status];
-        select.appendChild(option);
-      }
-      select.value = state.statuses[subject.id] || "pending";
-      select.addEventListener("change", () => handleStatusChange(subject.id, select.value));
-      statusCell.appendChild(select);
-      row.appendChild(nameCell);
-      row.appendChild(statusCell);
-      body.appendChild(row);
-      state.subjectRows.push({
-        subject,
-        row,
-        select,
-        normalizedName: normalizeText(subject.name),
-        normalizedId: normalizeText(subject.id),
-      });
-    }
-    table.appendChild(body);
-    tableWrap.appendChild(table);
-    section.appendChild(tableWrap);
-    els.subjectGroups.appendChild(section);
-  }
-  applySubjectFilter();
+  handleStatusChange(state.selectedSubjectId, els.nodeStatusSelect.value);
 }
 
-function applySubjectFilter() {
-  const query = normalizeText(els.subjectSearch.value || "");
-  let visibleCount = 0;
-  for (const entry of state.subjectRows) {
-    const matches =
-      query === "" ||
-      entry.normalizedName.includes(query) ||
-      entry.normalizedId.includes(query);
-    entry.row.hidden = !matches;
-    if (matches) {
-      visibleCount += 1;
+/* --------------------------------------------------------------------------
+ * Results, highlights and scenario comparator (API-driven only)
+ * ------------------------------------------------------------------------ */
+
+function computeCriticalEdgeKeys(criticalPath) {
+  const keys = new Set();
+  if (!state.layout || !Array.isArray(criticalPath)) {
+    return keys;
+  }
+  const pairKeys = new Set();
+  for (let index = 0; index < criticalPath.length - 1; index += 1) {
+    const first = criticalPath[index];
+    const second = criticalPath[index + 1];
+    if (typeof first === "string" && typeof second === "string") {
+      pairKeys.add(pairKey(first, second));
     }
   }
-  els.subjectEmpty.hidden = visibleCount > 0 || state.subjectRows.length === 0;
-  for (const group of els.subjectGroups.querySelectorAll(".subject-group")) {
-    const rows = Array.from(group.querySelectorAll("tbody tr"));
-    const groupVisible = rows.some((row) => !row.hidden);
-    group.hidden = !groupVisible;
+  for (const edge of state.layout.edges) {
+    if (pairKeys.has(pairKey(edge.fromId, edge.toId))) {
+      keys.add(edge.key);
+    }
   }
+  return keys;
 }
 
-function applyStateToForm() {
-  els.maxCourses.value = String(state.maxCoursesPerTerm);
-  if (objectiveExists(state.objective)) {
-    els.objective.value = state.objective;
-  } else {
-    state.objective = DEFAULT_OBJECTIVE;
-    els.objective.value = DEFAULT_OBJECTIVE;
-  }
-  for (const entry of state.subjectRows) {
-    entry.select.value = state.statuses[entry.subject.id] || "pending";
-  }
-  els.maxCourses.disabled = false;
-  els.objective.disabled = false;
-  els.subjectSearch.disabled = false;
+function clearAnalysisHighlights() {
+  state.eligibleIds = new Set();
+  state.criticalIds = new Set();
+  state.criticalEdgeKeys = new Set();
+  syncNodeVisuals();
+  syncEdgeVisuals();
 }
 
 function updateControls() {
@@ -467,6 +938,7 @@ function updateControls() {
     ? "Simulando..."
     : "Simular escenario";
   els.clearScenarioButton.disabled = state.simulationLoading;
+  updateZoomControls();
 }
 
 function clearResults() {
@@ -494,12 +966,17 @@ function invalidateResults(message) {
   state.analysisLoading = false;
   state.simulationLoading = false;
   state.lastAnalysis = null;
+  state.eligibleIds = new Set();
+  state.criticalIds = new Set();
+  state.criticalEdgeKeys = new Set();
   clearResults();
   clearScenarioUI();
   els.scenarioSection.hidden = true;
   if (state.plan) {
     els.statusRegion.textContent = message;
   }
+  syncNodeVisuals();
+  syncEdgeVisuals();
   updateControls();
 }
 
@@ -608,6 +1085,18 @@ function renderResults(data) {
   renderEligible(data.eligible_for_enrollment);
   renderOptimalSets(data.optimal_enrollment_sets, Boolean(data.ties_truncated));
   renderCriticalPath(data.critical_path);
+
+  const eligible = Array.isArray(data.eligible_for_enrollment)
+    ? data.eligible_for_enrollment.filter((id) => typeof id === "string")
+    : [];
+  const critical = Array.isArray(data.critical_path)
+    ? data.critical_path.filter((id) => typeof id === "string")
+    : [];
+  state.eligibleIds = new Set(eligible);
+  state.criticalIds = new Set(critical);
+  state.criticalEdgeKeys = computeCriticalEdgeKeys(critical);
+  syncNodeVisuals();
+  syncEdgeVisuals();
 }
 
 function buildScenarioOptions(container, ids, namePrefix) {
@@ -739,6 +1228,21 @@ function buildRequestBase() {
   };
 }
 
+function applyStateToForm() {
+  els.maxCourses.value = String(state.maxCoursesPerTerm);
+  if (objectiveExists(state.objective)) {
+    els.objective.value = state.objective;
+  } else {
+    state.objective = DEFAULT_OBJECTIVE;
+    els.objective.value = DEFAULT_OBJECTIVE;
+  }
+  els.maxCourses.disabled = false;
+  els.objective.disabled = false;
+  els.subjectSearch.disabled = false;
+  refreshNodeEditor();
+  syncNodeVisuals();
+}
+
 async function loadPlan() {
   clearError();
   try {
@@ -747,17 +1251,30 @@ async function loadPlan() {
     if (!response.ok) {
       throw new Error(responseError(response, payload));
     }
+    if (!payload || !Array.isArray(payload.subjects)) {
+      throw new Error("La respuesta del plan no tiene materias.");
+    }
     state.plan = payload;
     state.statuses = sanitizeStatuses(payload);
     renderPlanInfo(payload);
-    renderSubjects();
+    state.layout = computeLayout(payload);
+    renderGraph();
     applyStateToForm();
     updateControls();
   } catch (error) {
+    state.plan = null;
+    state.layout = null;
+    state.nodeElements = new Map();
+    state.edgeElements = [];
     clearElement(els.planMeta);
     appendMuted(els.planMeta, "No se pudieron cargar los datos del plan.");
-    clearElement(els.subjectGroups);
-    appendMuted(els.subjectGroups, "No se pudieron cargar las materias.");
+    clearElement(els.graphNodes);
+    appendMuted(els.graphNodes, "No se pudieron cargar las materias.");
+    els.graphEdges.replaceChildren();
+    els.graphStage.style.width = "0px";
+    els.graphStage.style.height = "0px";
+    els.graphSizer.style.width = "0px";
+    els.graphSizer.style.height = "0px";
     showError(`No se pudo cargar el plan: ${errorMessage(error)}`);
     updateControls();
   }
@@ -783,6 +1300,7 @@ async function runAnalysis() {
   state.analysisLoading = true;
   state.lastAnalysis = null;
   clearResults();
+  clearAnalysisHighlights();
   clearScenarioUI();
   els.scenarioSection.hidden = true;
   els.statusRegion.textContent = "Calculando... Esto puede demorar unos segundos.";
@@ -810,6 +1328,7 @@ async function runAnalysis() {
     }
     state.lastAnalysis = null;
     clearResults();
+    clearAnalysisHighlights();
     clearScenarioUI();
     els.scenarioSection.hidden = true;
     els.statusRegion.textContent = "";
@@ -920,16 +1439,23 @@ function resetAll() {
   state.lastAnalysis = null;
   state.analysisLoading = false;
   state.simulationLoading = false;
+  state.selectedSubjectId = null;
+  state.eligibleIds = new Set();
+  state.criticalIds = new Set();
+  state.criticalEdgeKeys = new Set();
   if (state.plan) {
     applyStateToForm();
   }
   els.subjectSearch.value = "";
   applySubjectFilter();
+  refreshNodeEditor();
   clearResults();
   clearScenarioUI();
   els.scenarioSection.hidden = true;
   els.statusRegion.textContent =
     "Estado reiniciado. Todos los estados quedaron en Pendiente.";
+  syncNodeVisuals();
+  syncEdgeVisuals();
   updateControls();
 }
 
@@ -942,6 +1468,10 @@ function bindEvents() {
   els.subjectSearch.addEventListener("input", applySubjectFilter);
   els.simulateButton.addEventListener("click", runScenario);
   els.clearScenarioButton.addEventListener("click", clearScenarioSelection);
+  els.nodeStatusSelect.addEventListener("change", handleNodeStatusChange);
+  els.zoomInButton.addEventListener("click", () => setZoom(state.zoom + ZOOM_STEP));
+  els.zoomOutButton.addEventListener("click", () => setZoom(state.zoom - ZOOM_STEP));
+  els.zoomResetButton.addEventListener("click", () => setZoom(1));
 }
 
 function init() {

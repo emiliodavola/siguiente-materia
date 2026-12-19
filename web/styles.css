@@ -115,6 +115,13 @@ p {
   color: #e5eef8;
 }
 
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
 .badge {
   margin: 0;
   padding: 0.35rem 0.85rem;
