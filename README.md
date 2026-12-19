@@ -30,8 +30,9 @@ Run the local-first web UI (static browser app plus stdlib stateless JSON API):
 uv run python scripts/serve_ui.py
 ```
 
-Open <http://127.0.0.1:8000/>. Use `--host`, `--port` or `--plan-dir` to change
-the defaults; see [docs/ui.md](docs/ui.md).
+Open <http://127.0.0.1:8000/> for the list view or
+<http://127.0.0.1:8000/graph.html> for the graph view. Use `--host`, `--port` or
+`--plan-dir` to change the defaults; see [docs/ui.md](docs/ui.md).
 
 Tests run with `uv run pytest`. Repository conventions live in [AGENTS.md](AGENTS.md).
 

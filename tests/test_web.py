@@ -145,6 +145,7 @@ def test_build_plan_payload_serializes_plan_metadata() -> None:
         "sources",
         "elective_groups",
         "subjects",
+        "prerequisites",
     }
     assert payload["plan_id"] == "test"
     assert payload["updated_at"] == "2026-12-18"
@@ -159,6 +160,21 @@ def test_build_plan_payload_serializes_plan_metadata() -> None:
         {"id": "bio", "name": "Bio", "kind": "elective", "elective_group": "optativas"},
     ]
     assert all("prerequisites" not in subject for subject in subjects)
+    assert payload["prerequisites"] == [{"subject_id": "bio", "prerequisite_id": "a"}]
+
+
+def test_build_plan_payload_orders_prerequisites_deterministically() -> None:
+    """Prerequisite edges serialize in deterministic subject/prerequisite order."""
+    plan: StudyPlan = _plan(
+        (("z", None), ("m", None), ("a", None)),
+        {"z": ("a",), "m": ("z", "a")},
+    )
+    payload: dict[str, object] = build_plan_payload(plan)
+    assert payload["prerequisites"] == [
+        {"subject_id": "m", "prerequisite_id": "a"},
+        {"subject_id": "m", "prerequisite_id": "z"},
+        {"subject_id": "z", "prerequisite_id": "a"},
+    ]
 
 
 def test_serialize_analysis_result_uses_json_lists() -> None:
@@ -432,6 +448,22 @@ def test_http_server_smoke_routes_and_errors() -> None:
         index_body: bytes = _http_request(base_url + "/")[2]
         assert index_status == 200
         assert b"Siguiente materia" in index_body
+        assert b"/graph.html" in index_body
+        graph_status: int = _http_request(base_url + "/graph.html")[0]
+        graph_body: bytes = _http_request(base_url + "/graph.html")[2]
+        assert graph_status == 200
+        assert b"Siguiente materia" in graph_body
+        assert b"Vista lista" in graph_body
+        assert b"graph.css" in graph_body
+        assert b"graph.js" in graph_body
+        graph_css_status: int = _http_request(base_url + "/graph.css")[0]
+        assert graph_css_status == 200
+        graph_js_status: int = _http_request(base_url + "/graph.js")[0]
+        graph_js_body: bytes = _http_request(base_url + "/graph.js")[2]
+        assert graph_js_status == 200
+        assert b"siguiente-materia:ui:v1" in graph_js_body
+        assert b"/api/analyze" in graph_js_body
+        assert b"/api/simulate" in graph_js_body
         plan_status: int = _http_request(base_url + "/api/plan")[0]
         plan_body: dict[str, object] = cast(
             dict[str, object], json.loads(_http_request(base_url + "/api/plan")[2].decode("utf-8"))
@@ -439,6 +471,10 @@ def test_http_server_smoke_routes_and_errors() -> None:
         assert plan_status == 200
         assert plan_body["plan_id"] == "test"
         assert plan_body["updated_at"] == "2026-12-18"
+        assert plan_body["prerequisites"] == [
+            {"subject_id": "b", "prerequisite_id": "a"},
+            {"subject_id": "c", "prerequisite_id": "b"},
+        ]
         missing_status: int = _http_request(base_url + "/api/unknown")[0]
         missing_body: dict[str, object] = cast(
             dict[str, object],
