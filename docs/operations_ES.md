@@ -2,12 +2,12 @@
 
 [English](operations.md) | Español
 
-**Estado en vivo: AÚN NO PUBLICADO.** Todavía no existe una URL pública.
-Publicar requiere una cuenta en un hosting de contenedores Python y autorización
-explícita de salida a producción; el repositorio es privado y no tiene
-credenciales de despliegue comprometidas. No compartir un enlace público antes
-de completar la aprobación única de hosting y la validación de piloto/facultad
-del issue #8.
+**Estado en vivo: DESPLEGADO (solo validación).** El servicio de Render
+`siguientemateria` está en vivo desde `main` y el smoke check del despliegue
+pasa; la URL está registrada en el issue #7. El repositorio es privado y no
+tiene credenciales de despliegue comprometidas. No compartir el enlace público
+ampliamente antes de la aprobación de piloto/facultad del issue #8 y la
+aprobación explícita de difusión.
 
 ## Camino rápido
 
@@ -195,7 +195,8 @@ Pasos humanos únicos (sin credenciales en el repositorio):
       campos personales en `/api/plan`, clave `localStorage`
       `siguiente-materia:ui:v1`, sin URLs de terceros y sin archivos de secretos
       versionados.
-- [ ] Completar el chequeo manual de DevTools del navegador (abajo).
+- [ ] Antes de compartir ampliamente, completar el chequeo manual de DevTools
+      del navegador (abajo).
 - [x] Registrar la URL pública en el issue #7.
 - [ ] Pedir aprobación humana antes de compartir el enlace; tampoco compartirlo
       antes de la aprobación de piloto/facultad del issue #8.
@@ -262,20 +263,22 @@ Pasos humanos únicos (sin credenciales en el repositorio):
 ## Estado del despliegue y compuertas pendientes
 
 Al 2026-12-19, el servicio de Render está en vivo como `siguientemateria` (slug
-`onrender.com` limpio) desde `main`, commit `031faa8`; el smoke check del
-despliegue pasó y la URL está registrada en el issue #7. El repositorio sigue
-privado y no se commitearon secretos.
+`onrender.com` limpio) desde `main`, desplegado por sincronización de Blueprint
+en el commit `dfeb8ed`; el smoke check del despliegue pasó y la URL está
+registrada en el issue #7. El repositorio sigue privado y no se commitearon
+secretos. Los criterios de aceptación de despliegue de #7 están cumplidos.
 
-Compuertas humanas pendientes para cerrar #7 y compartir el enlace ampliamente:
+Compuertas humanas pendientes antes de compartir ampliamente (seguidas en #8):
 
-- completar el chequeo manual de DevTools del navegador en "Verificación de
-  privacidad";
+- antes de compartir ampliamente, completar el chequeo manual de DevTools del
+  navegador en "Verificación de privacidad";
 - completar la revisión de facultad/coordinación y el piloto estudiantil del
   issue #8, y triagear el feedback en issues o ajustes;
 - registrar la aprobación explícita antes de compartir el enlace ampliamente.
 
-El PR de despliegue referenció `Refs #7`, no `Closes #7`; el issue #7 sigue
-abierto hasta cumplir las compuertas de arriba.
+Los PR de despliegue referenciaron `Refs #7`; el issue #7 se cierra cuando se
+cumplen sus criterios de aceptación de despliegue, mientras que las compuertas
+de arriba siguen siendo de #8/difusión.
 
 ## Documentos relacionados
 

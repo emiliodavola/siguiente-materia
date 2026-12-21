@@ -1,10 +1,10 @@
 # Operations and deployment (#7)
 
-**Live status: NOT YET PUBLISHED.** There is no public URL yet. Publishing
-requires a Python container host account and explicit go-live authorization; the
-repository is private and no deployment credentials are committed. Do not share
-a public link before the one-time hosting gate and the #8 pilot/faculty
-approval are complete.
+**Live status: DEPLOYED (validation only).** The Render service
+`siguientemateria` is live from `main` and the deployment smoke check passes; the
+URL is recorded in issue #7. The repository is private and no deployment
+credentials are committed. Do not share the public link broadly before the #8
+pilot/faculty approval and explicit sharing approval.
 
 ## Quick path
 
@@ -186,7 +186,7 @@ One-time human steps (no credentials in the repository):
       `updated_at` `2026-12-18`, sources present, no personal fields in
       `/api/plan`, `localStorage` key `siguiente-materia:ui:v1`, no third-party
       URLs, and no tracked secret files.
-- [ ] Complete the manual browser DevTools check below.
+- [ ] Before broad sharing, complete the manual browser DevTools check below.
 - [x] Record the public URL in issue #7.
 - [ ] Ask for human approval before sharing the link; do not share it before
       the #8 pilot/faculty approval either.
@@ -247,19 +247,21 @@ One-time human steps (no credentials in the repository):
 ## Deployment status and remaining gates
 
 As of 2026-12-19, the Render service is live as `siguientemateria` (clean
-`onrender.com` slug) from `main` commit `031faa8`; the deployment smoke check
-passed and the URL is recorded in issue #7. The repository remains private and
-no secrets were committed.
+`onrender.com` slug) from `main`, deployed via Blueprint sync at commit
+`dfeb8ed`; the deployment smoke check passed and the URL is recorded in issue
+#7. The repository remains private and no secrets were committed. The #7
+deployment acceptance criteria are met.
 
-Remaining human gates before closing #7 and sharing the link broadly:
+Remaining human gates before broad sharing (tracked by #8):
 
-- complete the manual browser DevTools check under "Privacy verification";
+- before broad sharing, complete the manual browser DevTools check under
+  "Privacy verification";
 - complete the #8 faculty/coordination review and student pilot, and triage
   feedback into issues or adjustments;
 - record explicit approval before sharing the link broadly.
 
-The deployment PR referenced `Refs #7`, not `Closes #7`; issue #7 remains
-open until the gates above are satisfied.
+The deployment PRs referenced `Refs #7`; issue #7 is closed once its deployment
+acceptance criteria are met, while the gates above remain #8/sharing gates.
 
 ## Related docs
 
